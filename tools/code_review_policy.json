@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "protected_paths": [
+    "src/core/**",
+    "src/platform/transaction/**",
+    "src/security/**",
+    "src/auth/**",
+    "src/payments/**"
+  ],
+  "protected_symbols": [
+    "TransactionManager",
+    "AuthSigner",
+    "PricingEngine",
+    "PermissionEvaluator"
+  ],
+  "allow_paths": [
+    "docs/**",
+    "README.md"
+  ],
+  "required_reviewers": [
+    "core-team",
+    "architecture-team"
+  ],
+  "banned_regexes": [
+    "\\beval\\s*\\(",
+    "\\bexec\\s*\\(",
+    "\\bos\\.system\\s*\\(",
+    "\\bsubprocess\\.(Popen|call|run|check_output)\\s*\\(",
+    "(?i)\\b(api[_-]?key|secret|password|token)\\b\\s*[:=]"
+  ],
+  "large_change_threshold": 120,
+  "protected_change_threshold": 20
+}

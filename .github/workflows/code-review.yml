@@ -1,0 +1,45 @@
+name: Code Review Agent
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # IMPORTANT for diff
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Code Review Agent
+        run: |
+          python tools/code_review_agent.py \
+            --base origin/${{ github.base_ref }} \
+            --head ${{ github.sha }} \
+            --policy tools/code_review_policy.json \
+            --output review-report.json
+
+      - name: Print Report
+        run: cat review-report.json
+
+      - name: Fail if violations found
+        run: |
+          python - <<EOF
+          import json, sys
+          with open("review-report.json") as f:
+              data = json.load(f)
+          blocking = [f for f in data["findings"] if f["severity"] in ["high", "critical"]]
+          if blocking:
+              print("Blocking issues found:")
+              for b in blocking:
+                  print(b["message"])
+              sys.exit(1)
+          EOF
